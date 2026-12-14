@@ -1,25 +1,31 @@
-# reward-reality-check
+# Reward Reality Check
 
-Pemeriksa kewajaran reward berbasis **GenLayer**: sebuah Intelligent Contract yang memverifikasi apakah janji reward sebuah program benar-benar nyata dan wajar, dengan membandingkannya terhadap data web memakai validator AI.
+A small GenLayer app that reality-checks points/airdrop programs
+before you spend time or money on them.
 
-## Masalah
+- **Contract** (`reward_reality_check.py`): takes a program
+  description (pool, tasks, cost, KYC, age, leaderboard) and returns
+  `WORTH_IT`, `CHEAP_TICKET`, or `SKIP_IT` by validator consensus.
+  Hard rules skip identity-document, paid-mint, and deposit traps
+  deterministically. Only verdict, reason code, and counters persist.
+- **Frontend** (`index.html`): static page reading live contract
+  state from Studio Next via genlayer-js, with explorer link.
+  Run with any static server, e.g. `npx serve .`
 
-Banyak program reward, airdrop, dan kampanye quest menjanjikan imbalan besar tanpa bukti bahwa dana atau distribusinya benar-benar ada. Peserta sulit membedakan program yang sah dari yang menyesatkan, karena klaimnya tersebar di halaman web, pengumuman, dan syarat ketentuan yang tidak terstruktur — sesuatu yang tidak bisa dinilai kontrak pintar biasa.
+## Deployment
 
-## Cara kerja di GenLayer
+See `deployment.json` (Studio Next, chain 61997). Explorer:
+https://explorer-studio-next.genlayer.com/address/0x11bA5B180F8C8bECfce9aCDfC215b00090e58578
 
-1. Pengguna mengirim tautan program reward beserta klaimnya (jumlah reward, syarat, dan jadwal distribusi) ke Intelligent Contract.
-2. Kontrak mengambil data dari web — kemampuan native GenLayer untuk mengakses internet — lalu meminta validator AI menilai konsistensi klaim: apakah syaratnya masuk akal, apakah ada bukti dana/distribusi, dan apakah ada tanda-tanda penipuan.
-3. Para validator mencapai konsensus melalui Optimistic Democracy GenLayer, sehingga penilaian tidak bergantung pada satu model atau satu pihak.
-4. Kontrak mencatat hasil sebagai status `REALISTIC` (wajar), `SUSPICIOUS` (mencurigakan), atau `UNVERIFIABLE` (tidak dapat diverifikasi), lengkap dengan skor kepercayaan dan alasan singkat.
+## Tests
 
-## Fitur utama
+1. Hard rule: passport upload for unconfirmed points → `SKIP_IT`.
+2. LLM consensus: 3-day-old free social program, token unconfirmed →
+   judged by validators (recorded in deployment.json).
 
-- Verifikasi klaim reward terhadap sumber web langsung dari dalam kontrak.
-- Skor kepercayaan dan alasan penilaian yang transparan dan dapat diaudit on-chain.
-- Pemeriksaan ulang berkala untuk mendeteksi perubahan syarat atau jadwal distribusi.
-- Riwayat penilaian per program agar komunitas bisa melihat rekam jejaknya.
+## Live app
 
-## Status
-
-Proyek ini adalah rancangan Intelligent Contract GenLayer. Implementasi kontrak dan antarmuka pengguna akan ditambahkan pada tahap berikutnya.
+https://legondary.github.io/reward-reality-check/ — reads live
+contract state without a wallet; the Assess button writes
+`assess_program` through a browser wallet on Studio Next (chain
+61997, test GEN only, no real funds).
