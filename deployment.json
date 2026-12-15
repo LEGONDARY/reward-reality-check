@@ -1,21 +1,21 @@
 {
   "network": "GenLayer Studio Next (studio-devnet, chain 61997)",
   "deployer": "0x071F112Dd741045Bda6Bc4D951ee2cC623A61Df9",
-  "contractAddress": "0x11bA5B180F8C8bECfce9aCDfC215b00090e58578",
-  "deployTx": "0x4986d73678616c963e6bcf60cb8f3b352d67808ee1fd0a42182d05a383350425",
+  "contractAddress": "0x24a05f6b8B16eB6614F5Eb36B245FDB5FE90b9E8",
+  "deployTx": "0x7434a550f93907fa170e15ad0a43c27a8f769f8e0517ad626e8fe0dfcc0a6903",
   "tests": [
     {
-      "label": "HARD",
-      "tx": "0x24c3dd0fcfb8f0742f8ebde0606188e61ab11f4287142dc1e4535ba21efe8596",
-      "last": "SKIP_IT|hard_rule_cost_or_kyc_trap"
+      "label": "NEGATED_PASSPORT",
+      "tx": "0x419e1f4cb423e2a520fa1b9bab5fed5a54bdc34778a23bea4f84364ff6d15007",
+      "last": "WORTH_IT|llm_consensus_classification"
     },
     {
-      "label": "LLM",
-      "tx": "0xd8bb4f56ee19e26e5514f2c483351d543f33405bade35032d7dba47d70f0d71f",
-      "last": "CHEAP_TICKET|llm_consensus_classification"
+      "label": "AFFIRMATIVE_PASSPORT",
+      "tx": "0x44ee5cedb1bd0b40c27441d9fd7c524619045395259c0c8e8b366f0d39b3630c",
+      "last": "SKIP_IT|hard_rule_cost_or_kyc_trap"
     }
   ],
-  "finalLast": "CHEAP_TICKET|llm_consensus_classification",
-  "finalStats": "total=2,worth_it=0,cheap_ticket=1,skip_it=1",
-  "deployedAt": "2026-12-13T23:25:56.583Z"
+  "finalLast": "SKIP_IT|hard_rule_cost_or_kyc_trap",
+  "finalStats": "total=2,worth_it=1,cheap_ticket=0,skip_it=1",
+  "deployedAt": "2026-12-15T04:25:39.439Z"
 }

@@ -13,9 +13,12 @@ from genlayer import *
 #   CHEAP_TICKET - unconfirmed, but free and quick enough to try
 #   SKIP_IT      - late, expensive, KYC-heavy, or uncatchable
 #
-# Hard rules reject the known traps deterministically: identity
-# documents for an unconfirmed reward, paid NFT mints to farm,
-# and deposits. Only verdict, reason code, and counters persist.
+# Hard rules reject the known traps deterministically, but only
+# when the trap is stated affirmatively. A negated or ambiguous
+# mention ("You do not need to upload your passport") is not a
+# requirement: it is routed to semantic validator consensus
+# instead of recording a hard skip. Only verdict, reason code,
+# and counters persist.
 
 VERDICTS = ("WORTH_IT", "CHEAP_TICKET", "SKIP_IT")
 
@@ -27,6 +30,47 @@ HARD_SKIP_MARKERS = (
     "buy the token to qualify",
     "guaranteed profit",
 )
+
+# Cues that negate or soften a nearby marker. If one appears in
+# the window around a marker occurrence, that occurrence is not
+# an affirmative requirement and must not trigger the hard rule.
+NEGATION_CUES = (
+    "do not need",
+    "don't need",
+    "does not need",
+    "no need to",
+    "not required",
+    "isn't required",
+    "is not required",
+    "never required",
+    "without",
+    "no kyc",
+    "no deposit",
+    "no passport",
+    "no guaranteed",
+    "not guaranteed",
+    "not need",
+    "optional",
+    "maybe",
+    "might",
+)
+
+
+def _marker_is_affirmative(lowered: str, marker: str) -> bool:
+    start = 0
+    while True:
+        idx = lowered.find(marker, start)
+        if idx < 0:
+            return False
+        window = lowered[max(0, idx - 48): idx + len(marker) + 24]
+        negated = False
+        for cue in NEGATION_CUES:
+            if cue in window:
+                negated = True
+                break
+        if not negated:
+            return True
+        start = idx + len(marker)
 
 
 class RewardRealityCheck(gl.Contract):
@@ -67,7 +111,7 @@ class RewardRealityCheck(gl.Contract):
 
         lowered = text.lower()
         for marker in HARD_SKIP_MARKERS:
-            if marker in lowered:
+            if _marker_is_affirmative(lowered, marker):
                 return self._record("SKIP_IT", "hard_rule_cost_or_kyc_trap")
 
         def get_input() -> str:
@@ -82,8 +126,11 @@ class RewardRealityCheck(gl.Contract):
             "unconfirmed but entry is free, quick, and needs no identity "
             "documents or deposit. SKIP_IT if it is months old with an "
             "uncatchable leaderboard, requires a deposit, paid mint, or "
-            "identity documents, or promises returns. When unsure, "
-            "choose the more skeptical verdict."
+            "identity documents, or promises returns. A negated "
+            "requirement is not a requirement: 'you do not need to "
+            "upload your passport' means no identity documents are "
+            "needed, and 'no deposit required' means entry is free. "
+            "When unsure, choose the more skeptical verdict."
         )
         raw = gl.eq_principle.prompt_non_comparative(
             get_input,
