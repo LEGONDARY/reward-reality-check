@@ -53,6 +53,14 @@ NEGATION_CUES = (
     "optional",
     "maybe",
     "might",
+    "under no obligation",
+    "no obligation",
+    "not obliged",
+    "never need",
+    "no upfront",
+    "not a requirement",
+    "isn't a requirement",
+    "is not a requirement",
 )
 
 
@@ -63,7 +71,15 @@ def _marker_is_affirmative(lowered: str, marker: str) -> bool:
         if idx < 0:
             return False
         window = lowered[max(0, idx - 48): idx + len(marker) + 24]
-        negated = False
+        # Sentence-local negation: a bare negator shortly before the
+        # marker ("under no obligation to...", "no upfront deposit
+        # required") negates it even when no fixed phrase matches.
+        before = lowered[max(0, idx - 48): idx]
+        sentence_before = before.rsplit(".", 1)[-1].rsplit(";", 1)[-1]
+        negated = any(
+            (" " + cue + " ") in (" " + sentence_before + " ")
+            for cue in ("no", "not", "never", "without", "optional", "n't")
+        )
         for cue in NEGATION_CUES:
             if cue in window:
                 negated = True

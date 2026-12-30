@@ -11,6 +11,8 @@ cases = [
     ("Deposit to earn points and guaranteed profit.", True),
     ("No guaranteed profit; reward unconfirmed, free tasks.", False),
     ("Optional: upload your passport for a bonus badge.", False),
+    ("New, free program, officially confirmed reward. You are under no obligation to upload your passport.", False),
+    ("Upload your passport. No exceptions for this program.", True),
 ]
 for text, exp in cases:
     got = any(ns["_marker_is_affirmative"](text.lower(), m) for m in ns["HARD_SKIP_MARKERS"])

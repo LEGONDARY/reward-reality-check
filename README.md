@@ -18,7 +18,7 @@ before you spend time or money on them.
 ## Deployment
 
 See `deployment.json` (Studio Next, chain 61997). Explorer:
-https://explorer-studio-next.genlayer.com/address/0x24a05f6b8B16eB6614F5Eb36B245FDB5FE90b9E8
+https://explorer-studio-next.genlayer.com/address/0x3Bf7db579999b15d22205a3e351ef9ccA793b0aF
 
 ## Tests
 
